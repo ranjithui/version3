@@ -1,0 +1,39 @@
+---
+/** Details and photo gallery of the selected stay. All five are in the page; the script shows one at a time. */
+import { u, inr, enquire, cotsText } from '../data/site.js';
+import { img } from '../data/alts.js';
+import Icon from './Icon.astro';
+const { r, badge, on = false } = Astro.props;
+const facts = [
+  ['maximize', r.size.toLocaleString('en-IN'), 'sq ft'],
+  ['users', 'Up to', `${r.guests} guests`],
+  r.bedrooms ? ['bed-double', r.bedrooms, 'bedrooms'] : ['bed-single', r.cots.length, cotsText(r).replace(/^\d+ /, '')],
+  ['bath', r.baths, r.baths > 1 ? 'bathrooms' : 'bathroom'],
+];
+// open on the same photo as the slider card
+const photos = [...new Set([r.card ?? r.lead, ...r.photos])];
+const at = (id, s) => u(`/images/rooms/${id}-${s}.webp`);
+---
+<article class:list={['sp', { on }]} role="tabpanel" id={`stay-${r.slug}`} aria-labelledby={`tab-${r.slug}`} data-panel={r.slug}>
+  <div class="sp-info">
+    {badge ? <p class="sp-badge"><Icon name="crown" size={17} />{badge}</p> : <p class="sp-badge sp-kind">{r.bedrooms ? '2BHK Apartment' : 'Single Room'}</p>}
+    <h3>{r.name.replace(' Cots)', '\u00a0Cots)')}</h3>
+    <p class="sp-line">{r.line}</p>
+    <ul class="sp-facts">{facts.map(([i, a, b]) => <li><Icon name={i} size={24} /><b>{a}</b><span>{b}</span></li>)}</ul>
+    <p class="sp-price"><b>{inr(r.price)}</b> / night</p>
+    <div class="sp-act">
+      <a class="stay-btn" href={u(`/rooms/${r.slug}/`)} aria-label={`View details of ${r.name}`}>View Details</a>
+      <a class="stay-btn stay-btn-line" href={enquire(r)} target="_blank" rel="noopener" aria-label={`Enquire about ${r.name} on WhatsApp`}><Icon name="whatsapp" size={19} />Enquire on WhatsApp</a>
+    </div>
+  </div>
+  <div class="sp-photos" role="group" aria-label={`Photos of ${r.name}`}>
+    {photos.map((id, i) => (
+      <picture class={i ? '' : 'on'} data-photo={id}>
+        <source media="(min-width: 701px)" srcset={at(id, 'portrait')} />
+        <img src={at(id, 960)} alt={img[id].alt} width="960" height="640" loading="lazy" decoding="async" />
+      </picture>))}
+    <button type="button" class="round" data-photo-prev aria-label="Previous photo"><Icon name="chevron-left" size={20} /></button>
+    <button type="button" class="round" data-photo-next aria-label="Next photo"><Icon name="chevron-right" size={20} /></button>
+    <p class="sp-count" aria-live="polite"><span data-photo-at>1</span> of {photos.length}</p>
+  </div>
+</article>

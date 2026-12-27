@@ -1,0 +1,11 @@
+---
+import { u } from '../data/site.js';
+import StayGrid from './StayGrid.astro';
+---
+<section class="stays wrap" id="stays" aria-labelledby="stays-h">
+  <header class="stays-head">
+    <div><p class="eyebrow">Find your space</p><h2 id="stays-h">A stay for every kind of journey.</h2></div>
+    <div class="stays-intro"><p>From comfortable private rooms to spacious family apartments, find the space that feels right for you.</p><a class="more" href={u('/rooms/')}>Explore All Stays</a></div>
+  </header>
+  <StayGrid />
+</section>

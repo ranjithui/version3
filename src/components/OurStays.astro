@@ -1,0 +1,33 @@
+---
+import { rooms, kinds, kindOf, stayOrder, u } from '../data/site.js';
+import { areas } from '../data/stayareas.js';
+import AccommodationSlider from './AccommodationSlider.astro';
+import StayPanel from './StayPanel.astro';
+import Icon from './Icon.astro';
+const list = stayOrder.map((s) => rooms.find((r) => r.slug === s));
+const largest = Math.max(...rooms.map((r) => r.size)), first = list.find((r) => r.size === largest).slug;
+const filters = [['all', 'All Stays', 'layout-grid', list.length], ['apartment', kinds.apartment.many, 'house'], ['single', kinds.single.many, 'bed-double']].map(([k, t, i, n]) => [k, t, i, n ?? list.filter((r) => kindOf(r) === k).length]);
+---
+<section class="stays wrap show" id="stays" aria-labelledby="stays-h" data-showcase={first}>
+  <header class="show-head">
+    <p class="eyebrow">Our stays</p>
+    <h2 id="stays-h">Step into Your <em>Perfect Stay</em></h2>
+    <p>From comfortable private rooms to spacious family apartments, find the space that feels right for you.</p>
+    <div class="show-filters" role="group" aria-label="Filter stays by type">
+      {filters.map(([k, t, i, n]) => <button type="button" data-kind-filter={k} aria-pressed={k === 'all' ? 'true' : 'false'}><Icon name={i} size={19} />{t} <span>({n})</span></button>)}
+    </div>
+  </header>
+  <div class="show-body">
+    <div class="plan" data-plan>
+      <img class="plan-still" src={u(`/images/plans/${first}.webp`)} data-base={u('/images/plans/')} alt="" width="954" height="733" loading="lazy" decoding="async" />
+      <canvas aria-hidden="true"></canvas>
+      {list.map((r) => <div class="plan-labels" data-labels={r.slug} role="group" aria-label={`Areas of ${r.name}`} hidden>
+        {areas[r.slug].map((a) => <button type="button" data-area={a.key} data-photos={a.photos.join(' ')} aria-pressed="false"><Icon name={a.icon} size={18} />{a.text}</button>)}
+      </div>)}
+      <p class="plan-note">Illustration, not an exact floor plan. <span>Drag to turn it.</span></p>
+    </div>
+    <div class="panels">{list.map((r) => <StayPanel r={r} on={r.slug === first} badge={r.size === largest && 'Most Spacious'} />)}</div>
+    <AccommodationSlider list={list} selected={first} />
+  </div>
+  <p class="show-all"><a class="more" href={u('/rooms/')}>Compare all stays</a></p>
+</section>

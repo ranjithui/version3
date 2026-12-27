@@ -1,0 +1,35 @@
+---
+/** One room or apartment. Used in the Our Stays section and under "Other stays" on each room page. */
+import { u, inr, enquire, kindOf, kinds, cotsText } from '../data/site.js';
+import Photo from './Photo.astro';
+import Icon from './Icon.astro';
+import Cots from './Cots.astro';
+const { r, badge, eager = false } = Astro.props;
+const kind = kindOf(r), href = u(`/rooms/${r.slug}/`);
+---
+<li class="stay" data-kind={kind}>
+  <article>
+    <a class="stay-photo" href={href} tabindex="-1">
+      <Photo id={r.card ?? r.lead} eager={eager} sizes="(max-width: 700px) 90vw, (max-width: 1180px) 44vw, 29vw" />
+      <span class="stay-kind">{kinds[kind].one}</span>
+      {badge && <span class="stay-badge">{badge}</span>}
+    </a>
+    <div class="stay-body">
+      <h3>{r.name}</h3>
+      <p class="stay-line">{r.line}</p>
+      <div class="stay-facts">
+        <div class="stay-cots"><Cots cots={r.cots} /><span aria-hidden="true">{cotsText(r)}</span></div>
+        <ul>
+          <li><Icon name="scaling" size={18} />{r.size.toLocaleString('en-IN')} sq ft</li>
+          <li><Icon name="users" size={18} />Up to {r.guests} guests</li>
+          <li><Icon name={r.bedrooms ? 'bed-double' : 'bath'} size={18} />{r.bedrooms ? `${r.bedrooms} bed, ${r.baths} bath` : `${r.baths} bathroom`}</li>
+        </ul>
+      </div>
+      <p class="stay-price"><b>{inr(r.price)}</b> / night</p>
+      <div class="stay-act">
+        <a class="stay-btn" href={href} aria-label={`View details of ${r.name}`}>View Details</a>
+        <a class="stay-btn stay-btn-line" href={enquire(r)} target="_blank" rel="noopener" aria-label={`Enquire now about ${r.name} on WhatsApp`}><Icon name="whatsapp" size={18} />Enquire Now</a>
+      </div>
+    </div>
+  </article>
+</li>

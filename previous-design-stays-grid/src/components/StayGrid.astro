@@ -1,0 +1,28 @@
+---
+import { rooms, kinds, kindOf, stayOrder, u, inr, site } from '../data/site.js';
+import StayCard from './StayCard.astro';
+/** Filters, cards and the group-size guide. Used on the home page and the full Stays page. */
+const { eager = false } = Astro.props;
+const list = stayOrder.map((s) => rooms.find((r) => r.slug === s));
+const largest = Math.max(...rooms.map((r) => r.size));
+const filters = [['all', 'All Stays', list.length], ...Object.entries(kinds).map(([k, v]) => [k, v.many, list.filter((r) => kindOf(r) === k).length])];
+// the guide in the sixth cell: rooms grouped by how many guests they take, cheapest first
+const groups = [...new Set(rooms.map((r) => r.guests))].sort((a, b) => a - b).map((g) => [g, rooms.filter((r) => r.guests === g).sort((a, b) => a.price - b.price)]);
+const ask = `https://wa.me/${site.wa}?text=${encodeURIComponent('Hello VR Happy Homes, please help me choose a stay. Number of guests: ')}`;
+---
+<div data-stays>
+  <div class="stays-bar">
+    <div class="stays-filters" role="group" aria-label="Filter stays by type">
+      {filters.map(([k, t, n], i) => <button type="button" data-stay-filter={k} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`${t}, ${n} options`}>{t} <span>{n}</span></button>)}
+    </div>
+    <p class="stays-note"><span role="status" data-stays-count>{list.length} stays to choose from.</span> Prices are for the whole room.</p>
+  </div>
+  <ul class="stay-grid" data-show="all">
+    {list.map((r, i) => <StayCard r={r} eager={eager && i < 3} badge={r.size === largest && 'Most Spacious'} />)}
+    <li class="stay-guide">
+      <h3>Choose by group size</h3>
+      {groups.map(([g, rs]) => <div><p>Up to {g} guests</p><ul>{rs.map((r) => <li><a href={u(`/rooms/${r.slug}/`)}><span>{r.name}</span><b>{inr(r.price)}</b></a></li>)}</ul></div>)}
+      <p class="stay-ask">Still deciding? Tell us how many of you are coming and we will suggest a room. <a class="link" href={ask} target="_blank" rel="noopener">Ask on WhatsApp</a></p>
+    </li>
+  </ul>
+</div>

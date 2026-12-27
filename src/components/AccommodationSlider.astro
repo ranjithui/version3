@@ -1,0 +1,14 @@
+---
+import AccommodationCard from './AccommodationCard.astro';
+import Icon from './Icon.astro';
+const { list, selected } = Astro.props;
+---
+<div class="slider" data-slider>
+  <div class="slider-track" role="tablist" aria-label="Choose a stay">{list.map((r) => <AccommodationCard r={r} on={r.slug === selected} />)}</div>
+  <div class="slider-nav">
+    <button type="button" class="round" data-prev-stay aria-label="Previous stay"><Icon name="chevron-left" size={22} /></button>
+    <div class="slider-dots" aria-hidden="true">{list.map((r) => <i data-dot={r.slug} class={r.slug === selected ? 'on' : ''}></i>)}</div>
+    <button type="button" class="round round-on" data-next-stay aria-label="Next stay"><Icon name="chevron-right" size={22} /></button>
+    <button type="button" class="round slider-pause" data-stay-pause aria-label="Pause the slides" hidden><Icon name="pause" size={18} class="i-pause" /><Icon name="play" size={18} class="i-play" /></button>
+  </div>
+</div>

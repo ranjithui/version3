@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import Cots from '../../components/Cots.astro';
+import StayCard from '../../components/StayCard.astro';
+import Icon from '../../components/Icon.astro';
+import Shots from '../../components/Shots.astro';
+import { rooms, amenities, kindOf, cotsText, enquire, u, inr } from '../../data/site.js';
+export const getStaticPaths = () => rooms.map((r) => ({ params: { slug: r.slug }, props: { r } }));
+const { r } = Astro.props; const dbl = r.cots[0] === 'd';
+// only what holds for this room: "balcony in some rooms" is left out, the Deluxe text mentions its own
+const inRoom = amenities['In the rooms'].filter((a) => !a.includes('some rooms'));
+const lists = [['In your room', inRoom], ...(dbl ? [['In your apartment', amenities['In the apartments']]] : []), ['In the building', amenities['In the building'].filter((a) => !a.startsWith('Check-in'))]];
+// three others: the same type first, then the closest price
+const others = rooms.filter((x) => x !== r).sort((a, b) => (kindOf(b) === kindOf(r)) - (kindOf(a) === kindOf(r)) || Math.abs(a.price - r.price) - Math.abs(b.price - r.price)).slice(0, 3);
+---
+<Base title={r.name} description={`${r.name} in Coimbatore: ${r.size} sq ft, up to ${r.guests} guests, ${inr(r.price)} a night. ${r.line}`} image={`/images/rooms/${r.lead}-1920.webp`}>
+  <Photo id={r.lead} class="room-hero" eager portrait />
+  <div class="wrap">
+    <div class="room-top">
+      <div><h1>{r.name}</h1><p class="intro">{r.text}</p><p class="soft">The photographs show our actual rooms. Layout and furnishings vary a little from room to room, so tell us if something matters to you.</p></div>
+      <div class="panel">
+        <p class="price">{inr(r.price)} <small>per night</small></p><Cots cots={r.cots} />
+        <dl class="facts">
+          {r.bedrooms && <div><dt>Bedrooms</dt><dd>{r.bedrooms}</dd></div>}
+          <div><dt>Cots</dt><dd>{cotsText(r).replace(' cots', '')}</dd></div><div><dt>Guests</dt><dd>Up to {r.guests}</dd></div><div><dt>Size</dt><dd>{r.size} sq ft</dd></div><div><dt>Bathrooms</dt><dd>{r.baths}</dd></div>{dbl && <div><dt>Kitchen</dt><dd>Yes, with fridge</dd></div>}<div><dt>Wifi</dt><dd>Free, on request</dd></div>
+        </dl>
+        <a class="btn" href={u(`/book/?room=${r.slug}`)}>Book this room</a>
+        <a class="btn btn-light" href={enquire(r)} target="_blank" rel="noopener"><Icon name="whatsapp" size={19} />Enquire Now</a>
+      </div>
+    </div>
+    <Shots items={r.photos.map((id) => ({ id }))} mode="arc" />
+  </div>
+  <section class="room-more wrap">
+    <div><h2>Amenities</h2><div class="room-amen">{lists.map(([t, a]) => <div><h3>{t}</h3><ul>{a.map((x) => <li>{x}</li>)}</ul></div>)}</div></div>
+    <div class="room-times"><h2>Check-in and check-out</h2><p>Arrive and leave at any hour. Tell us your timings when you enquire.</p><p>Cancel up to 48 hours before check-in for a full refund.</p><a class="link" href={u('/cancellation-policy/')}>Cancellation and refunds</a></div>
+  </section>
+  <section class="page wrap">
+    <div class="sec-head"><h2>Other stays</h2><a class="more" href={u('/rooms/')}>Explore All Stays</a></div>
+    <ul class="stay-grid stay-three">{others.map((x) => <StayCard r={x} />)}</ul>
+  </section>
+</Base>
